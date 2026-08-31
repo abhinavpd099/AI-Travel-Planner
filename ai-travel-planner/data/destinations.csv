@@ -1,0 +1,24 @@
+destination,state,average_daily_cost,ideal_days,travel_type,activities,best_months,student_friendly,safety_score,popularity_score
+Goa,Goa,1500,5,"Beach,Adventure,Backpacking","Beaches,Nightlife,Adventure,Food","October,November,December,January,February,March",True,7,9
+Manali,Himachal Pradesh,1200,5,"Adventure,Nature","Mountains,Adventure,Sightseeing","December,January,May,June,July",True,8,9
+Jaipur,Rajasthan,1000,3,"Cultural,Relaxation","Historical places,Sightseeing,Shopping","October,November,February,March",True,8,9
+Rishikesh,Uttarakhand,900,3,"Adventure,Nature,Backpacking","Adventure,Sightseeing,Food","February,March,April,September,October,November",True,9,8
+Delhi,Delhi,1100,4,"Cultural,Backpacking","Historical places,Museums,Shopping,Food","October,November,February,March",True,6,9
+Mumbai,Maharashtra,1600,3,"Cultural,Relaxation","Sightseeing,Food,Nightlife,Shopping","October,November,December,January,February",True,7,9
+Udaipur,Rajasthan,1100,3,"Cultural,Relaxation","Historical places,Sightseeing,Food","October,November,February,March",True,9,8
+Varanasi,Uttar Pradesh,800,3,"Cultural,Backpacking","Historical places,Sightseeing,Food","October,November,February,March",True,7,8
+Pondicherry,Tamil Nadu,1000,3,"Relaxation,Cultural","Beaches,Sightseeing,Food","October,November,December,January,February",True,9,7
+Bengaluru,Karnataka,1300,3,"Cultural,Relaxation","Food,Nightlife,Shopping,Museums","September,October,November,December,January",True,7,8
+Darjeeling,West Bengal,1100,4,"Nature,Relaxation","Mountains,Sightseeing,Food","March,April,May,October,November",True,9,8
+Shimla,Himachal Pradesh,1200,4,"Nature,Adventure","Mountains,Sightseeing,Shopping","December,January,April,May,June",True,8,8
+Mussoorie,Uttarakhand,1100,3,"Nature,Relaxation","Mountains,Sightseeing","April,May,June,October,November",True,9,7
+Amritsar,Punjab,700,2,"Cultural,Backpacking","Historical places,Sightseeing,Food","October,November,February,March",True,9,8
+Agra,Uttar Pradesh,800,2,"Cultural","Historical places,Sightseeing","October,November,February,March",True,7,9
+Kochi,Kerala,1100,3,"Cultural,Relaxation","Sightseeing,Food,Beaches","September,October,November,December,January",True,9,7
+Munnar,Kerala,1200,3,"Nature,Relaxation","Mountains,Sightseeing,Nature","September,October,November,December,January",True,9,7
+Hyderabad,Telangana,1000,3,"Cultural,Relaxation","Historical places,Food,Shopping,Museums","October,November,December,January,February",True,7,8
+Kolkata,West Bengal,900,3,"Cultural,Backpacking","Historical places,Food,Museums,Sightseeing","October,November,December,January,February",True,7,8
+Ooty,Tamil Nadu,1100,3,"Nature,Relaxation","Mountains,Sightseeing,Nature","March,April,May,October,November",True,9,7
+Leh-Ladakh,Jammu & Kashmir,1800,6,"Adventure,Nature","Mountains,Adventure,Sightseeing","June,July,August,September",True,8,8
+Hampi,Karnataka,700,3,"Cultural,Backpacking","Historical places,Sightseeing","October,November,December,January,February,March",True,9,7
+Coorg,Karnataka,1300,3,"Nature,Relaxation","Mountains,Sightseeing,Nature,Food","September,October,November,December,January",True,9,6

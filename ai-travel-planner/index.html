@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripSmart — AI Travel Planner for Students</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f4ff;
+      --surface: #ffffff;
+      --surface2: #f7f9ff;
+      --border: #dde3f3;
+      --text: #1a1f36;
+      --muted: #6b7280;
+      --accent: #4f46e5;
+      --accent-light: #e0e7ff;
+      --accent-dark: #3730a3;
+      --green: #059669;
+      --green-light: #d1fae5;
+      --yellow: #d97706;
+      --yellow-light: #fef3c7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(79,70,229,0.08);
+      --shadow-lg: 0 8px 32px rgba(79,70,229,0.14);
+    }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 100%);
+      color: #fff;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(79,70,229,0.25);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 62px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+    .logo-icon { font-size: 26px; }
+    .header-tagline { font-size: 13px; opacity: 0.82; font-weight: 400; }
+
+    /* ── Layout ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+
+    .hero {
+      text-align: center;
+      padding: 48px 20px 40px;
+    }
+    .hero h1 { font-size: 2.4rem; font-weight: 800; color: var(--accent-dark); line-height: 1.2; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { margin-top: 12px; font-size: 1.05rem; color: var(--muted); max-width: 560px; margin-left: auto; margin-right: auto; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .icon { font-size: 1.2rem; }
+
+    /* ── Grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.7rem; }
+    }
+
+    /* ── Form Elements ── */
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: 600; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    input[type=text], input[type=number], input[type=date], select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface2);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ── Interest Tags ── */
+    .tag-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+      font-weight: 500;
+    }
+    .tag:hover { border-color: var(--accent); color: var(--accent); }
+    .tag.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ── Slider ── */
+    .slider-wrap { position: relative; }
+    input[type=range] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+    }
+    .slider-value {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+
+    /* ── Button ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(79,70,229,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,70,229,0.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 7px 16px; font-size: 13px; }
+    .btn-full { width: 100%; justify-content: center; }
+
+    /* ── Loading ── */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading .spinner { display: block; }
+    .loading .btn-text { display: none; }
+
+    /* ── Results ── */
+    #results { display: none; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+    /* ── Itinerary Day ── */
+    .day-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .day-header {
+      background: var(--accent-light);
+      padding: 11px 16px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-header .day-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 12px;
+    }
+    .day-body { padding: 16px; display: none; }
+    .day-body.open { display: block; }
+    .activity {
+      display: flex;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .activity:last-child { border-bottom: none; }
+    .activity-time {
+      min-width: 68px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      padding-top: 2px;
+    }
+    .activity-info { flex: 1; }
+    .activity-title { font-weight: 600; font-size: 14px; }
+    .activity-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .activity-cost {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-light);
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+      height: fit-content;
+      margin-top: 2px;
+    }
+    .activity-cost.free { color: var(--green); }
+    .activity-cost.paid { color: var(--yellow); background: var(--yellow-light); }
+
+    /* ── Budget Bars ── */
+    .budget-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .budget-label { min-width: 110px; font-size: 14px; font-weight: 600; }
+    .budget-bar-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 10px; overflow: hidden; }
+    .budget-bar { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+    .budget-amount { min-width: 60px; font-size: 13px; font-weight: 700; text-align: right; }
+
+    /* ── Tips ── */
+    .tip-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: flex-start;
+    }
+    .tip-item:last-child { border-bottom: none; }
+    .tip-icon { font-size: 20px; flex-shrink: 0; }
+    .tip-text strong { display: block; font-size: 14px; }
+    .tip-text span { font-size: 13px; color: var(--muted); }
+
+    /* ── Packing List ── */
+    .pack-category { margin-bottom: 16px; }
+    .pack-category h4 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .pack-items { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pack-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pack-item:hover { border-color: var(--accent); }
+    .pack-item.checked { background: var(--green-light); border-color: var(--green); color: var(--green); text-decoration: line-through; }
+    .pack-item .check-icon { font-size: 12px; }
+
+    /* ── Summary Bar ── */
+    .summary-bar {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, var(--accent-dark), var(--purple));
+      border-radius: var(--radius);
+      padding: 20px 28px;
+      color: #fff;
+      margin-bottom: 28px;
+    }
+    .summary-stat { flex: 1; min-width: 120px; }
+    .summary-stat .val { font-size: 1.5rem; font-weight: 800; }
+    .summary-stat .lbl { font-size: 12px; opacity: 0.8; }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 22px; flex-wrap: wrap; }
+    .tab {
+      padding: 9px 18px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-green { background: var(--green-light); color: var(--green); }
+    .badge-yellow { background: var(--yellow-light); color: var(--yellow); }
+    .badge-purple { background: var(--purple-light); color: var(--purple); }
+    .badge-accent { background: var(--accent-light); color: var(--accent); }
+
+    /* ── Misc ── */
+    .section-gap { margin-top: 28px; }
+    .text-muted { color: var(--muted); }
+    .text-sm { font-size: 13px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-4 { margin-top: 16px; }
+
+    /* ── Print ── */
+    @media print {
+      header, #planner-form, .btn { display: none !important; }
+      #results { display: block !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">✈️</span>
+      TripSmart
+    </div>
+    <span class="header-tagline">AI Travel Planner for Students</span>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Plan Your <span>Dream Trip</span><br>on a Student Budget</h1>
+    <p>Get an AI-generated itinerary, budget breakdown, packing list, and student discount tips — all in seconds.</p>
+  </div>
+
+  <div class="container">
+
+    <!-- ── Planner Form ── -->
+    <div class="card" id="planner-form">
+      <div class="card-title"><span class="icon">🗺️</span> Trip Details</div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Destination</label>
+          <input type="text" id="destination" placeholder="e.g. Paris, Tokyo, Bali…" />
+        </div>
+        <div class="form-group">
+          <label>Departing From</label>
+          <input type="text" id="origin" placeholder="e.g. New York, London…" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="start-date" />
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" id="end-date" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Number of Travelers</label>
+          <select id="travelers">
+            <option value="1">1 — Solo</option>
+            <option value="2">2 — Duo</option>
+            <option value="3">3 people</option>
+            <option value="4" selected>4 people</option>
+            <option value="5">5 people</option>
+            <option value="6+">6+ people</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Accommodation Style</label>
+          <select id="accommodation">
+            <option value="hostel">🛏️ Hostel / Dorm</option>
+            <option value="airbnb" selected>🏠 Airbnb / Guesthouse</option>
+            <option value="budget-hotel">🏨 Budget Hotel</option>
+            <option value="camping">⛺ Camping</option>
+            <option value="couchsurfing">🛋️ Couchsurfing</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Total Budget (USD per person)</label>
+        <div class="slider-wrap">
+          <input type="range" id="budget-slider" min="200" max="5000" step="50" value="1000" oninput="updateSlider(this)" />
+          <div><span class="slider-value" id="slider-label">$1,000</span></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Interests & Activities</label>
+        <div class="tag-group" id="interest-tags">
+          <span class="tag" data-val="culture">🏛️ Culture</span>
+          <span class="tag selected" data-val="food">🍜 Food & Drink</span>
+          <span class="tag" data-val="nature">🌿 Nature & Hiking</span>
+          <span class="tag selected" data-val="nightlife">🎉 Nightlife</span>
+          <span class="tag" data-val="museums">🎨 Museums</span>
+          <span class="tag" data-val="beaches">🏖️ Beaches</span>
+          <span class="tag" data-val="adventure">🧗 Adventure Sports</span>
+          <span class="tag selected" data-val="photography">📸 Photography</span>
+          <span class="tag" data-val="shopping">🛍️ Shopping</span>
+          <span class="tag" data-val="wellness">🧘 Wellness & Spa</span>
+          <span class="tag" data-val="history">📜 History</span>
+          <span class="tag" data-val="local">🤝 Local Experiences</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Travel Style</label>
+        <div class="tag-group" id="style-tags">
+          <span class="tag selected" data-val="backpacker">🎒 Backpacker</span>
+          <span class="tag" data-val="comfort">🛎️ Comfort Seeker</span>
+          <span class="tag" data-val="flashpacker">💻 Flashpacker</span>
+          <span class="tag" data-val="party">🥂 Party Traveler</span>
+          <span class="tag" data-val="cultural">🌍 Cultural Immersion</span>
+          <span class="tag" data-val="slow">🐢 Slow Travel</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Any Special Requirements or Notes</label>
+        <textarea id="notes" placeholder="Dietary restrictions, accessibility needs, must-see places, student ID available…"></textarea>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-primary" id="plan-btn" onclick="generatePlan()">
+          <span class="spinner" id="spinner"></span>
+          <span class="btn-text" id="btn-text">✨ Generate My Trip Plan</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Results ── -->
+    <div id="results">
+
+      <!-- Summary Bar -->
+      <div class="summary-bar" id="summary-bar"></div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('itinerary')">📅 Itinerary</div>
+        <div class="tab" onclick="switchTab('budget')">💰 Budget</div>
+        <div class="tab" onclick="switchTab('packing')">🧳 Packing List</div>
+        <div class="tab" onclick="switchTab('tips')">💡 Student Tips</div>
+      </div>
+
+      <div class="tab-panel active" id="tab-itinerary"></div>
+      <div class="tab-panel" id="tab-budget"></div>
+      <div class="tab-panel" id="tab-packing"></div>
+      <div class="tab-panel" id="tab-tips"></div>
+
+      <div class="mt-4" style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn btn-secondary" onclick="resetForm()">🔄 Plan Another Trip</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ── Tag toggling ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.tag-group').forEach(group => {
+  group.addEventListener('click', e => {
+    const tag = e.target.closest('.tag');
+    if (tag) tag.classList.toggle('selected');
+  });
+});
+
+function updateSlider(el) {
+  const val = parseInt(el.value);
+  document.getElementById('slider-label').textContent = '$' + val.toLocaleString();
+}
+
+// ── Tab switching ────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const panels = ['itinerary','budget','packing','tips'];
+    t.classList.toggle('active', panels[i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === 'tab-' + name);
+  });
+}
+
+// ── Day accordion ────────────────────────────────────────────────────────────
+function toggleDay(id) {
+  const body = document.getElementById(id);
+  body.classList.toggle('open');
+}
+
+// ── Pack item check ──────────────────────────────────────────────────────────
+function togglePack(el) { el.classList.toggle('checked'); }
+
+// ── Reset ────────────────────────────────────────────────────────────────────
+function resetForm() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('planner-form').style.display = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Set default dates ────────────────────────────────────────────────────────
+(function() {
+  const today = new Date();
+  const next = new Date(today); next.setDate(today.getDate() + 30);
+  const end  = new Date(today); end.setDate(today.getDate() + 37);
+  document.getElementById('start-date').value = next.toISOString().split('T')[0];
+  document.getElementById('end-date').value   = end.toISOString().split('T')[0];
+})();
+
+// ── Main generator ───────────────────────────────────────────────────────────
+function generatePlan() {
+  const dest       = document.getElementById('destination').value.trim() || 'Paris';
+  const origin     = document.getElementById('origin').value.trim() || 'New York';
+  const startDate  = document.getElementById('start-date').value;
+  const endDate    = document.getElementById('end-date').value;
+  const travelers  = document.getElementById('travelers').value;
+  const accom      = document.getElementById('accommodation').value;
+  const budget     = parseInt(document.getElementById('budget-slider').value);
+  const notes      = document.getElementById('notes').value;
+
+  const interests  = [...document.querySelectorAll('#interest-tags .tag.selected')].map(t => t.dataset.val);
+  const styles     = [...document.querySelectorAll('#style-tags .tag.selected')].map(t => t.dataset.val);
+
+  // Compute trip duration
+  let days = 7;
+  if (startDate && endDate) {
+    const d1 = new Date(startDate), d2 = new Date(endDate);
+    const diff = Math.round((d2 - d1) / 86400000);
+    if (diff > 0 && diff <= 30) days = diff;
+  }
+
+  // Show loading
+  const btn = document.getElementById('plan-btn');
+  btn.classList.add('loading');
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('btn-text').style.display = 'none';
+
+  // Simulate AI generation delay
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('btn-text').style.display = '';
+
+    const plan = buildPlan({ dest, origin, days, travelers, accom, budget, interests, styles, notes, startDate });
+    renderPlan(plan);
+
+    document.getElementById('planner-form').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 1800);
+}
+
+// ── Data engine ──────────────────────────────────────────────────────────────
+const DESTINATIONS = {
+  default: {
+    activities: [
+      { time:'9:00 AM',  title:'Explore the Historic Old Town',          desc:'Wander cobblestone streets and admire centuries-old architecture.',        cost:0   },
+      { time:'11:00 AM', title:'Visit the Central Museum',                desc:'Student ID gets you 50% off. Allow 2 hours.',                              cost:8   },
+      { time:'1:00 PM',  title:'Lunch at a Local Market',                 desc:'Street food stalls with authentic flavors under $8.',                      cost:8   },
+      { time:'3:00 PM',  title:'Scenic Viewpoint Walk',                   desc:'Free panoramic views of the city skyline.',                                 cost:0   },
+      { time:'5:00 PM',  title:'Visit the Art Gallery',                   desc:'Free first Sunday; otherwise student discount applies.',                    cost:5   },
+      { time:'8:00 PM',  title:'Dinner at a Student-Friendly Restaurant', desc:'Set menus often cheaper — look for "plat du jour" or daily specials.',     cost:15  },
+      { time:'9:00 AM',  title:'Day Trip to the Countryside',             desc:'Rent bikes or take a cheap local bus. Pack a picnic.',                     cost:12  },
+      { time:'12:00 PM', title:'Picnic in the City Park',                 desc:'Pick up fresh produce from the morning market.',                           cost:6   },
+      { time:'2:00 PM',  title:'Free Walking Tour',                       desc:'Tip-based tours run by locals — a great way to get oriented.',              cost:0   },
+      { time:'4:00 PM',  title:'Sunset from a City Bridge',               desc:'Iconic photo spot, no entry fee.',                                         cost:0   },
+      { time:'7:00 PM',  title:'Night Market & Street Food Tour',         desc:'Some of the best cheap eats come out after dark.',                         cost:12  },
+      { time:'10:00 AM', title:'Botanical Gardens',                       desc:'Peaceful and usually free or very cheap.',                                  cost:3   },
+      { time:'12:30 PM', title:'Cooking Class with Local Chef',           desc:'Learn to cook a traditional dish. Book in advance for student prices.',    cost:25  },
+      { time:'3:00 PM',  title:'Visit a Flea Market or Bazaar',           desc:'Great for souvenirs and people-watching.',                                  cost:0   },
+      { time:'6:00 PM',  title:'Hostel Rooftop Social Hour',              desc:'Meet fellow travelers for a pre-dinner drink.',                             cost:5   },
+    ],
+    transport: { bus: 2, metro: 1.5, taxi: 12, bike: 4 },
+  }
+};
+
+const ACCOM_COST = { hostel: 18, airbnb: 40, 'budget-hotel': 55, camping: 10, couchsurfing: 0 };
+const ACCOM_LABEL = { hostel: 'Hostel', airbnb: 'Airbnb', 'budget-hotel': 'Budget Hotel', camping: 'Camping', couchsurfing: 'Couchsurfing' };
+
+function buildPlan({ dest, origin, days, travelers, accom, budget, interests, styles, notes, startDate }) {
+  const data = DESTINATIONS.default;
+  const perNightAccom = ACCOM_COST[accom] || 25;
+  const totalNights   = days - 1;
+  const accomTotal    = perNightAccom * totalNights;
+
+  // Shuffle activities to vary per trip
+  const pool = [...data.activities].sort(() => 0.5 - Math.random());
+
+  // Build day plans
+  const itinerary = [];
+  const start = startDate ? new Date(startDate) : new Date();
+  for (let d = 0; d < days; d++) {
+    const date = new Date(start); date.setDate(start.getDate() + d);
+    const dateStr = date.toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric' });
+    const acts = [];
+    const actsPerDay = Math.min(4, 2 + Math.floor(interests.length / 2));
+    for (let a = 0; a < actsPerDay; a++) {
+      acts.push(pool[(d * actsPerDay + a) % pool.length]);
+    }
+    const dayCost = acts.reduce((s,a) => s + a.cost, 0);
+    itinerary.push({ day: d + 1, date: dateStr, activities: acts, dayCost });
+  }
+
+  // Budget calc
+  const activitiesTotal = itinerary.reduce((s,d) => s + d.dayCost, 0);
+  const foodTotal       = days * 20;
+  const transportTotal  = days * 8;
+  const flightEst       = Math.min(budget * 0.35, 650);
+  const miscTotal       = Math.round(budget * 0.08);
+  const totalEstimate   = Math.round(flightEst + accomTotal + foodTotal + activitiesTotal + transportTotal + miscTotal);
+  const savingsVsFull   = Math.round(totalEstimate * 0.4);
+
+  const budgetItems = [
+    { label: '✈️ Flights',       amount: Math.round(flightEst),  color: '#4f46e5', pct: Math.round(flightEst / totalEstimate * 100) },
+    { label: '🛏️ Accommodation', amount: accomTotal,              color: '#7c3aed', pct: Math.round(accomTotal / totalEstimate * 100) },
+    { label: '🍜 Food & Drink',  amount: foodTotal,               color: '#059669', pct: Math.round(foodTotal / totalEstimate * 100) },
+    { label: '🎡 Activities',    amount: activitiesTotal,          color: '#d97706', pct: Math.round(activitiesTotal / totalEstimate * 100) },
+    { label: '🚌 Transport',     amount: transportTotal,           color: '#0891b2', pct: Math.round(transportTotal / totalEstimate * 100) },
+    { label: '🛍️ Misc / Souv.',  amount: miscTotal,               color: '#be185d', pct: Math.round(miscTotal / totalEstimate * 100) },
+  ];
+
+  // Packing list based on interests
+  const packing = {
+    'Essentials': ['Passport / ID','Student ID Card','Travel Insurance Docs','Credit / Debit Card','Emergency Cash','Phone + Charger','Power Bank','Earbuds / Headphones'],
+    'Clothing': ['7 T-Shirts','2 Long Sleeves','1 Light Jacket','Comfortable Walking Shoes','Flip Flops','Rain Poncho','Underwear x7','Socks x7'],
+    'Toiletries': ['Travel Shampoo','Toothbrush & Paste','Deodorant','Sunscreen SPF50','Face Wash','Razor','Hand Sanitizer','Lip Balm'],
+    'Tech & Extras': ['Universal Adapter','Download Offline Maps','VPN App','Reusable Water Bottle','Microfiber Towel','Day Backpack','Padlock for Hostel','Ziplock Bags'],
+  };
+  if (interests.includes('nature') || interests.includes('adventure')) {
+    packing['Outdoors'] = ['Hiking Boots','Trekking Poles','First Aid Kit','Insect Repellent','Headlamp','Dry Bag','Sunglasses','Hat / Cap'];
+  }
+  if (interests.includes('beaches')) {
+    packing['Beach'] = ['Swimsuit x2','Beach Towel','Waterproof Phone Case','Snorkel Gear','Rashguard','After-Sun Lotion'];
+  }
+  if (interests.includes('photography')) {
+    packing['Photography'] = ['Camera / Extra Lens','Spare Batteries','Memory Cards x2','Mini Tripod','Lens Cloth','Camera Bag'];
+  }
+
+  // Student tips
+  const tips = [
+    { icon:'🪪', title:'Always Carry Student ID',           desc:'Many museums, transport, and attractions offer 25–50% off with a valid student card. ISIC card works internationally.' },
+    { icon:'✈️', title:'Book Flights Early with Student Fares', desc:'Check StudentUniverse, STA Travel, and Fly.com. Book 6–8 weeks ahead for the best fares from ' + origin + '.' },
+    { icon:'🛌', title:'Stay in Hostels for Free Connections', desc:'Hostels aren\'t just cheap — they\'re social hubs. Dorm beds from $12/night often include breakfast.' },
+    { icon:'🍽️', title:'Eat Where Locals Eat',               desc:'Avoid tourist-strip restaurants. Markets, food courts, and lunch specials save 40–60% on food costs.' },
+    { icon:'🚌', title:'Use Public Transport & Night Buses',  desc:'Night buses and trains to ' + dest + ' double as free accommodation. Save on both transport and a night\'s lodging.' },
+    { icon:'📱', title:'Use Free Wi-Fi & Offline Maps',       desc:'Download Maps.me or Google Maps offline. Get a local SIM ($5–15) instead of roaming charges.' },
+    { icon:'🎫', title:'Free Walking Tours',                  desc:'Tip-based tours are often the best introduction to a city. Search "free walking tour ' + dest + '" before you go.' },
+    { icon:'🏦', title:'Avoid Airport Currency Exchange',     desc:'Use ATMs inside the city and a no-fee card like Revolut or Wise. Exchange rates at airports are brutal.' },
+    { icon:'🔒', title:'Get Travel Insurance',               desc:'Check if your university card includes basic travel coverage. Otherwise, World Nomads has student-friendly rates.' },
+    { icon:'📚', title:'Student Railpass & Bus Passes',       desc:'Eurail, Interrail, BlaBlaCar Bus, and Flixbus all offer student or youth discounts. Compare before booking.' },
+  ];
+
+  return { dest, origin, days, travelers, accom, budget, itinerary, budgetItems, totalEstimate, savingsVsFull, packing, tips, accomTotal };
+}
+
+// ── Render ───────────────────────────────────────────────────────────────────
+function renderPlan(plan) {
+  // Summary bar
+  const tNum = isNaN(parseInt(plan.travelers)) ? plan.travelers : plan.travelers;
+  document.getElementById('summary-bar').innerHTML = `
+    <div class="summary-stat"><div class="val">📍 ${plan.dest}</div><div class="lbl">Destination</div></div>
+    <div class="summary-stat"><div class="val">${plan.days} days</div><div class="lbl">Trip Duration</div></div>
+    <div class="summary-stat"><div class="val">${tNum} traveler${tNum === '1' ? '' : 's'}</div><div class="lbl">Group Size</div></div>
+    <div class="summary-stat"><div class="val">$${plan.totalEstimate.toLocaleString()}</div><div class="lbl">Est. Total Cost</div></div>
+    <div class="summary-stat"><div class="val" style="color:#86efac">~$${plan.savingsVsFull.toLocaleString()}</div><div class="lbl">Student Savings vs Full Price</div></div>
+  `;
+
+  // Itinerary
+  let iHtml = `<p class="text-muted text-sm mt-2" style="margin-bottom:16px">Click a day to expand its schedule. All costs are per-person estimates.</p>`;
+  plan.itinerary.forEach(day => {
+    const id = 'day-body-' + day.day;
+    const open = day.day === 1 ? 'open' : '';
+    iHtml += `
+      <div class="day-card">
+        <div class="day-header" onclick="toggleDay('${id}')">
+          <span><span class="day-badge">Day ${day.day}</span>&nbsp; ${day.date}</span>
+          <span style="font-size:13px;opacity:0.8">~$${day.dayCost} ▾</span>
+        </div>
+        <div class="day-body ${open}" id="${id}">
+          ${day.activities.map(a => `
+            <div class="activity">
+              <div class="activity-time">${a.time}</div>
+              <div class="activity-info">
+                <div class="activity-title">${a.title}</div>
+                <div class="activity-desc">${a.desc}</div>
+              </div>
+              <div class="activity-cost ${a.cost === 0 ? 'free' : 'paid'}">${a.cost === 0 ? 'FREE' : '$' + a.cost}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  });
+  document.getElementById('tab-itinerary').innerHTML = iHtml;
+
+  // Budget
+  const maxAmt = Math.max(...plan.budgetItems.map(i => i.amount));
+  let bHtml = `
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-weight:700;font-size:1.1rem">Estimated Total: $${plan.totalEstimate.toLocaleString()}</span>
+        <span class="badge badge-green">Budget Mode ✓</span>
+      </div>
+      <div class="text-muted text-sm">Based on ${plan.days} days in ${plan.dest}, ${ACCOM_LABEL[plan.accom]}, per person</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span> Cost Breakdown</div>`;
+  plan.budgetItems.forEach(item => {
+    const w = Math.round(item.amount / maxAmt * 100);
+    bHtml += `
+      <div class="budget-item">
+        <div class="budget-label">${item.label}</div>
+        <div class="budget-bar-wrap"><div class="budget-bar" style="width:${w}%;background:${item.color}"></div></div>
+        <div class="budget-amount" style="color:${item.color}">$${item.amount}</div>
+      </div>`;
+  });
+  bHtml += `
+      <div style="border-top:2px solid var(--border);padding-top:14px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+        <strong>Total per person</strong>
+        <strong style="font-size:1.1rem;color:var(--accent)">$${plan.totalEstimate.toLocaleString()}</strong>
+      </div>
+    </div>
+    <div class="card section-gap">
+      <div class="card-title"><span class="icon">💡</span> Money-Saving Breakdown</div>
+      <div class="tip-item">
+        <div class="tip-icon">🛏️</div>
+        <div class="tip-text">
+          <strong>${ACCOM_LABEL[plan.accom]}: $${plan.accomTotal} total (${plan.days-1} nights)</strong>
+          <span>Switch to a hostel dorm and save up to $${Math.round(plan.accomTotal * 0.55)} on accommodation alone.</span>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">✈️</div>
+        <div class="tip-text">
+          <strong>Flight estimate includes student fare discounts</strong>
+          <span>Check StudentUniverse and Google Flights with flexible dates to find the best deals from ${plan.origin}.</span>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">🎫</div>
+        <div class="tip-text">
+          <strong>Activities cost assumes student discounts applied</strong>
+          <span>Always ask — many attractions don't advertise student pricing but will honour it at the door.</span>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('tab-budget').innerHTML = bHtml;
+
+  // Packing
+  let pHtml = `<div class="card"><div class="card-title"><span class="icon">🧳</span> Packing Checklist</div>
+    <p class="text-muted text-sm" style="margin-bottom:18px">Click items to mark them as packed. Customised for your trip to ${plan.dest}.</p>`;
+  Object.entries(plan.packing).forEach(([cat, items]) => {
+    pHtml += `
+      <div class="pack-category">
+        <h4>${cat}</h4>
+        <div class="pack-items">
+          ${items.map(item => `<div class="pack-item" onclick="togglePack(this)"><span class="check-icon">☐</span> ${item}</div>`).join('')}
+        </div>
+      </div>`;
+  });
+  pHtml += `</div>`;
+  document.getElementById('tab-packing').innerHTML = pHtml;
+
+  // Tips
+  let tHtml = `<div class="card"><div class="card-title"><span class="icon">💡</span> Student Travel Tips & Hacks</div>`;
+  plan.tips.forEach(tip => {
+    tHtml += `
+      <div class="tip-item">
+        <div class="tip-icon">${tip.icon}</div>
+        <div class="tip-text">
+          <strong>${tip.title}</strong>
+          <span>${tip.desc}</span>
+        </div>
+      </div>`;
+  });
+  tHtml += `</div>
+  <div class="card section-gap">
+    <div class="card-title"><span class="icon">🌐</span> Useful Student Travel Resources</div>
+    <div class="grid-2">
+      <div>
+        <strong class="text-sm">Flights & Booking</strong>
+        <ul style="margin:8px 0 0 16px;font-size:13px;color:var(--muted);line-height:2">
+          <li>StudentUniverse — student fares</li>
+          <li>Google Flights — flexible date search</li>
+          <li>Skyscanner — price alerts</li>
+          <li>Momondo — hidden deals</li>
+        </ul>
+      </div>
+      <div>
+        <strong class="text-sm">Accommodation</strong>
+        <ul style="margin:8px 0 0 16px;font-size:13px;color:var(--muted);line-height:2">
+          <li>Hostelworld — dorm beds</li>
+          <li>Couchsurfing — free stays</li>
+          <li>Airbnb — private rooms</li>
+          <li>Booking.com — secret deals</li>
+        </ul>
+      </div>
+      <div>
+        <strong class="text-sm">Discounts</strong>
+        <ul style="margin:8px 0 0 16px;font-size:13px;color:var(--muted);line-height:2">
+          <li>ISIC Card — international student ID</li>
+          <li>Youth Hostel Association</li>
+          <li>Railsaver / Eurail pass</li>
+          <li>Tiqets — museum discounts</li>
+        </ul>
+      </div>
+      <div>
+        <strong class="text-sm">On the Road</strong>
+        <ul style="margin:8px 0 0 16px;font-size:13px;color:var(--muted);line-height:2">
+          <li>Maps.me — offline maps</li>
+          <li>Rome2Rio — transport routes</li>
+          <li>Revolut / Wise — no-fee card</li>
+          <li>iOverlander — camping spots</li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('tab-tips').innerHTML = tHtml;
+}
+</script>
+
+</body>
+</html>
